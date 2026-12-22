@@ -13,6 +13,7 @@
 #include "sh2zam/dsp_experimental.h"
 #include "sh2zam/dual_claim_experimental.h"
 #include "sh2zam/m68k.h"
+#include "sh2zam/loan_store_experimental.h"
 #include "sh2zam/memo_experimental.h"
 #include "sh2zam/paged_ring_experimental.h"
 #include "sh2zam/reuse_experimental.h"
