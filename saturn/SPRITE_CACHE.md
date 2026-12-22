@@ -1,4 +1,4 @@
-# Sprite slot cache and cell4z (sprite-cache-1, experimental)
+# Sprite slot cache and cell4z (sprite-cache-1 and -2, experimental)
 
 `sh2zam/sprite_cache_experimental.h` streams pre-rendered sprite cells into a fixed pool of
 VDP1 VRAM slots, so a scene with many sprite sets keeps only the cells it is drawing resident.
@@ -67,6 +67,47 @@ Synchronisation is the caller's: the master calls `get`, the fill job calls `rea
 `abandon`. A slot's state words are written by one side at a time (FILLING belongs to the fill
 job until it publishes READY), so a cache-through view of the slot array is enough.
 
+## Remembered slots (sprite-cache-2)
+
+`sh2z_scache_get` scans the pool for the key on every call. Most requests repeat: a sprite keeps its
+cell for several frames, and a resident cell keeps its slot. A `uint16_t` word in the caller's
+hands remembers the slot, and the call checks that one slot first.
+
+| Call | The word | When the word does not name the key's slot |
+| --- | --- | --- |
+| `sh2z_scache_get_at` | any, for example one per sprite drawn | scans like `sh2z_scache_get` |
+| `sh2z_scache_get_indexed` | one per key, used by every request for that key | the key is not held: goes straight to the claim |
+| `sh2z_scache_find` | any, or none | scans; returns false if no READY slot holds the key |
+
+```c
+uint16_t at[SPRITES] = {0};                                 /* one word per sprite */
+switch (sh2z_scache_get_at(&cache, key, bytes, false, &slot, &at[i])) {
+...
+case SH2Z_SCACHE_PENDING:                                   /* draw the last cell if it is still there */
+    if (sh2z_scache_find(&cache, last_key[i], &slot, 0)) emit(slots[slot].addr, last_flip[i]);
+```
+
+- Results, slots, stamps and counters equal `sh2z_scache_get`'s, call by call, **as long as each
+  key is always requested with the same size**. A request that outgrows its slot puts the key in two slots,
+  and the calls may then differ in which one they name.
+- With `get_indexed`, a key that is also requested through another call may be claimed twice. Keep one
+  route per key.
+- **Look up a previous cell with `find`, not `get`.** On a miss `get` claims a slot. If the caller does
+  not fill it, that slot stays FILLING and is lost to the pool.
+
+MODELLED cycles per call (executed SH-2 instructions, flat RAM, no caches or wait states; not Saturn
+timing), full pool of one size class:
+
+| | `get` | `get_at` | `get_indexed` | `find` |
+| --- | ---: | ---: | ---: | ---: |
+| key held by the middle slot of 32, word right | 247 | 71 | 71 | 57 |
+| key held by the middle slot of 96, word right | 631 | 71 | 71 | 57 |
+| not held, 32 slots | 1,952 | 1,983 | 1,583 | 434 (false) |
+| not held, 96 slots | 5,728 | 5,759 | 4,591 | 1,202 (false) |
+
+A claim still scans the pool, so a miss stays expensive. Reproduce with the
+[instruction model](benchmarks/sprite-cache-model/README.md).
+
 ## cell4z
 
 A cell of `w x h` 4-bit pixels (`w` a multiple of 8, up to 504; `h` up to 255; pixel 0
@@ -112,4 +153,5 @@ on average, and 10% of draws are late.
 
 ## Validation
 
-See [validation/sprite-cache-1.md](validation/sprite-cache-1.md). No console or emulator run.
+See [validation/sprite-cache-1.md](validation/sprite-cache-1.md) and
+[validation/sprite-cache-2.md](validation/sprite-cache-2.md). No console or emulator run.
