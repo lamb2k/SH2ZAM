@@ -43,6 +43,7 @@ The workload suite uses `3374d77` as its prior baseline; the historical
 One line per guide, sorted by guide file name; a kernel lane adds its own line
 (its guide, then its instruction model).
 
+- [IMA ADPCM decoding: exact, table-driven, in runs](ADPCM.md); [ADPCM instruction model](benchmarks/adpcm-model/README.md)
 - [Experimental body contact: sphere contact with shared damage, pushes, attackers and credit; vehicle step with contact](BODY_CONTACT.md)
 - [Experimental delta coded sprite records: expand into cell list entries with mirror, attribute rules and byte or word offsets](CELL_RECORDS.md); [cell-records instruction model](benchmarks/cell-records-model/README.md)
 - [Experimental explicit SH-2 divider](DIVU.md)
@@ -51,8 +52,10 @@ One line per guide, sorted by guide file name; a kernel lane adds its own line
 - [Experimental effect pool: particle rings, billboard projection, VDP1 effect commands](EFFECT_POOL.md)
 - [Integer kernels: 68000 arithmetic, 2D box overlap, 16x16 cell placement](INTEGER_KERNELS.md); [Integer-kernel instruction model](benchmarks/integer-model/README.md)
 - [Experimental racing-line follower and line field](LINE_FOLLOWER.md)
+- [Experimental loan store: copies of slow blocks in memory pages that are free just now](LOAN_STORE.md)
 - [Experimental model pose from binary32 state, with no floating-point arithmetic](POSE.md); [pose instruction model](benchmarks/pose-model/README.md)
 - [Experimental block memo kernels: block compare-and-copy, keyed write-through, copy until a marker, run diff](MEMO.md); [memo instruction model](benchmarks/memo-model/README.md)
+- [Experimental ring cache for paged read-only data](PAGED_RING.md)
 - [Experimental VDP2 perspective plane: rotation parameter table, reciprocal coefficients, polygon line window](RBG_PLANE.md); [rbg-plane instruction model](benchmarks/rbg-plane-model/README.md)
 - [Experimental rotation sprite sets: cell pick, placement, one VDP1 distorted sprite per object](ROTATION_SPRITES.md)
 - [Experimental scene sequencer, arenas and press edges](SCENE.md)

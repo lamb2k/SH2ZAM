@@ -6,6 +6,7 @@ a record, run `python3 saturn/tools/validation_index.py --write`; host CI runs
 `--check`. Records are listed by file name; each line gives the record's date
 and scope.
 
+- [adpcm-1](validation/adpcm-1.md): 2026-11-18 (IMA ADPCM decoding, adpcm-1)
 - [body-contact-1](validation/body-contact-1.md): 2026-11-19 (body contact, body-contact-1)
 - [body-contact-2](validation/body-contact-2.md): 2026-11-23 (body contact, the sorted sweep, the range filter and the list resolve, body-contact-2)
 - [cell-records-1](validation/cell-records-1.md): 2026-11-21 (delta coded sprite records, cell-records-1)
@@ -29,7 +30,9 @@ and scope.
 - [line-field-8](validation/line-field-8.md): 2026-11-21 (line field contact order within a step, line-field-8)
 - [line-field-9](validation/line-field-9.md): 2026-11-21 (line field without the extra lateral holds, line-field-9)
 - [line-follower-1](validation/line-follower-1.md): 2026-11-19 (racing-line follower, line-follower-1)
+- [loan-store-1](validation/loan-store-1.md): 2026-12-22 (copies in borrowed free pages, loan-store-1)
 - [memo-1](validation/memo-1.md): 2026-11-17 (block memo kernels, memo-1)
+- [paged-ring-1](validation/paged-ring-1.md): 2026-12-22 (ring cache for paged read-only data, paged-ring-1)
 - [pose-1](validation/pose-1.md): 2026-11-17 (model pose from binary32 state, pose-1)
 - [rbg-plane-1](validation/rbg-plane-1.md): 2026-12-22 (VDP2 perspective plane, coefficient table and line window, rbg-plane-1)
 - [rotation-sprites-2](validation/rotation-sprites-2.md): 2026-11-19 (rotation sprite sets: select, place, emit, world pose, rotation-sprites-2)
