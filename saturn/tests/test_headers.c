@@ -14,6 +14,7 @@
 #include "sh2zam/dual_claim_experimental.h"
 #include "sh2zam/m68k.h"
 #include "sh2zam/memo_experimental.h"
+#include "sh2zam/paged_ring_experimental.h"
 #include "sh2zam/reuse_experimental.h"
 #include "sh2zam/rotation_batch.h"
 #include "sh2zam/shade_experimental.h"
