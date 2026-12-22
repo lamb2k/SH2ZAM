@@ -21,6 +21,8 @@ perspective, the reciprocal coefficient table it reads and the line window that 
 - **MODELLED:** the SH-2 instruction model ([README](../benchmarks/rbg-plane-model/README.md)) agrees with the host build bit
   for bit on 400 planes (16 refused), 800 windows and every seventh coefficient. The plane costs about 19,200 cycles; a
   window 7,900 to 19,600 against 48,700 to 152,100 for crossing every line with every edge. The numbers are the committed
-  [results](../benchmarks/rbg-plane-model/results.json).
+  [results](../benchmarks/rbg-plane-model/results.json), captured by
+  [CI run 51179160903](https://github.com/lamb2k/SH2ZAM/actions/runs/51179160903) (push run on ebfe034), equal value for
+  value to the local run (same ELF SHA-256).
 - **SH-2 build:** compiled C; needs libgcc's 64-bit divide and shift helpers, no libc.
 - **Not done:** console or emulator execution of the table, the coefficient mode or the window; VRAM cycle patterns.
