@@ -5,6 +5,7 @@
  * that probe as its only root and --gc-sections, and checks which hand-written
  * entries and tables survive. The probes are linked, never run: the null and
  * zero arguments only make the calls well formed. */
+#include "sh2zam/cell4z_fast_experimental.h"
 #include "sh2zam/memo_experimental.h"
 #include "sh2zam/shade_experimental.h"
 #include "sh2zam/trig12_experimental.h"
@@ -30,6 +31,7 @@ void probe_shade_light_normals_indexed(void);
 void probe_shade_screen_facing(void);
 void probe_vlc8_decode(void);
 void probe_vlc2_build(void);
+void probe_cell4z_fast_decode(void);
 void probe_vec3_normalize_u30(void);
 void probe_tan12_q16(void);
 void probe_pose_from_f32(void);
@@ -51,6 +53,7 @@ void probe_shade_light_normals_indexed(void) {(void)sh2z_shade_light_normals_ind
 void probe_shade_screen_facing(void) {(void)sh2z_shade_screen_facing(0,0,0,0,0,0,0,0);}
 void probe_vlc8_decode(void) {(void)sh2z_vlc8_decode(0,0,0,0);}
 void probe_vlc2_build(void) {(void)sh2z_vlc2_build(0,0,0,0,0,0);}
+void probe_cell4z_fast_decode(void) {(void)sh2z_cell4z_fast_decode(0,0,0,0,0,0,0,0,0);}
 void probe_vec3_normalize_u30(void) {(void)sh2z_vec3_normalize_u30(0,0);}
 void probe_tan12_q16(void) {(void)sh2z_tan12_q16(0);}
 void probe_pose_from_f32(void) {(void)sh2z_pose_from_f32(0,0,0,0,0,0,0,0);}

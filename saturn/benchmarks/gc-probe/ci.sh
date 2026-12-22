@@ -34,6 +34,7 @@ expect() {
     shade_screen_facing) echo "_sh2zi_facing_neg _sh2zi_facing_pos|" ;;
     vlc8_decode) echo "_sh2zi_vlc8_run|.rodata.sh2zi_vlc8_run" ;;
     vlc2_build) echo "|.rodata.sh2zi_vlc2_pow2" ;;
+    cell4z_fast_decode) echo "_sh2zi_cell4z_fast_rows|.rodata.sh2z_vlc2_consts" ;;
     vec3_normalize_u30) echo "_sh2z_vec3_normalize_u30|.rodata.sh2zi_u30_seed" ;;
     tan12_q16) echo "|.rodata.sh2z_sin12_quarter_u30" ;;
     pose_from_f32) echo "_sh2z_pose_from_f32 _sh2zi_pose_test_delta _sh2zi_pose_test_element _sh2zi_pose_test_inverse|.rodata.sh2zi_pose_g" ;;
