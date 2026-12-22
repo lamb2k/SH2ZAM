@@ -14,7 +14,9 @@ function the new calls share; no `sprite-cache-1` result changes. **No console r
   past its index word; and a key whose size grows, which is the documented limit of the contract.
 - **MODELLED:** the SH-2 instruction model ([README](../benchmarks/sprite-cache-model/README.md)) agrees with the host build
   after every one of 34,189 calls. A repeated request on a 96-slot pool costs 71 cycles against 631 for
-  `sh2z_scache_get`. The numbers are the committed [results](../benchmarks/sprite-cache-model/results.json).
+  `sh2z_scache_get`. The numbers are the committed [results](../benchmarks/sprite-cache-model/results.json), captured by
+  [CI run 51175973480](https://github.com/lamb2k/SH2ZAM/actions/runs/51175973480) (push run on bdd890a), equal value for
+  value to the local run (same ELF SHA-256).
 - **Cost of the split:** measured in the same model against the previous body of `sh2z_scache_get`, a hit costs 16 cycles
   less and a claim about 2% more (5,728 against 5,624 cycles at 96 slots).
 - **Not done:** console execution, cache-through access costs, and a run with the fill job on the other CPU.
