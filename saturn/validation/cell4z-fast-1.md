@@ -18,6 +18,8 @@ pixel pairs. No existing contract or object changed. **No console run was done.*
   pixels, the base decoder and the host build, and no stream read passes the readable bytes. 13.5 to 23.8 cycles a pixel
   against 20.7 to 33.7 for the base decoder on the three sprite-like kinds (1.08 to 1.93 times faster), and 46.6 against
   40.8 on uniform noise, where it is **slower**. The numbers are the
-  committed [results](../benchmarks/cell4z-fast-model/results.json).
+  committed [results](../benchmarks/cell4z-fast-model/results.json), captured by
+  [CI run 51175966640](https://github.com/lamb2k/SH2ZAM/actions/runs/51175966640) (push run on bc7d1af), equal value for
+  value to the local run (same ELF SHA-256).
 - **SH-2 build:** hand-written row loop in its own section; 1,700 bytes of text with the C around it; no libc call.
 - **Not done:** console execution, cache, wait-state or VRAM contention costs, and any frame measurement.
