@@ -28,6 +28,54 @@ Audit text files go at the repository root as `sh2-<name>-*.txt`. Model outputs
 go in `build/sh2-model/` as `<name>-results.json`, `<name>-raw.json` and
 `<name>-placement.jsonl`. The workflow uploads them by glob, with `build/sh2/`.
 
+## Sections: one per entry point and per table
+
+Consumers link with `-ffunction-sections -fdata-sections` and
+`-Wl,--gc-sections`, so that an entry point they never call costs no RAM.
+The compiler splits C by itself; hand-written assembly and tables must do it
+explicitly:
+
+- Each global assembly entry goes in its own section, named after the symbol
+  without the leading underscore, and leaves it again:
+  ```c
+  "    .pushsection .text.sh2zi_example_run,\"ax\",@progbits\n"
+  "    .align 2\n"
+  "    .global _sh2zi_example_run\n"
+  ...
+  "    .size _sh2zi_example_run,.-_sh2zi_example_run\n"
+  "    .popsection\n"
+  ```
+  Never write a bare `.text` in a top-level `__asm__`.
+- An SH-2 branch (`BRA`, `BSR`, `BT`, `BF`) cannot reach another section: gas
+  resolves it in place or fails. Code that two entries share by branching
+  must be split by instantiating it once per entry (a gas macro, as
+  `SH2ZI_FG_SEARCH` in `sh2zam_shade_fused.c`), or be reached by `JSR` or
+  `JMP` through a literal (`.long _symbol`), which is a normal relocation and
+  keeps the helper (in its own section) whenever any caller is kept.
+- A table that assembly defines goes in `.rodata.<symbol>` (for example
+  `.pushsection .rodata.sh2zi_vlc8_run,"a",@progbits`). A read-only C table
+  takes `SH2ZI_RODATA(<name>)` from `src/sh2zam_sections.h` on its definition
+  (`<name>` is its symbol, or `sh2zi_<name>` for a file-static one), which
+  places it in `.rodata.<name>` with or without `-fdata-sections`. A consumer's
+  linker script can then place a cold table by name, for example in low work
+  RAM: `.lwram_tables : { *(.rodata.sh2z_sin12_quarter_u30) } > lwram`.
+- `sh2z_require_per_symbol_sections saturn/src/sh2zam_<name>.c` (in
+  `ci/lib.sh`) compiles a source with the consumer flags and fails if any
+  global symbol, or anything at all, is left in plain `.text`, `.data`,
+  `.rodata` or `.bss`. The `gc-probe` suite runs it over every source and
+  links one-entry programs with `--gc-sections`; add a probe there for a new
+  contract (`benchmarks/gc-probe/README.md`).
+
+## No libc calls in library objects
+
+Library sources include no libc header, and no library object may reference
+`memcpy`, `memset` or `memmove`, not even through code the compiler writes for
+them. GCC for SH-2 turns some struct assignments (for example a 4-byte struct
+with 2-byte alignment) into a `memcpy` call. Copy such structs field by field.
+The SH-2 cross workflow scans `nm -u libsh2zam.a` and fails on any of the
+three names. libgcc helpers (`___divdi3`, `___movmem`, `___ashlsi3_r0`, ...)
+are allowed.
+
 ## Single lines you touch
 
 | File | Line |
@@ -61,6 +109,7 @@ case "${1:?usage: ci.sh phases|build|model}" in
     "$SH2Z_OBJDUMP" -dr build/sh2/sh2zam_example.o > sh2-example-disassembly.txt
     "$SH2Z_NM" -u build/sh2/sh2zam_example.o | tee sh2-example-undefined.txt
     sh2z_require_no_undefined sh2-example-undefined.txt
+    sh2z_require_per_symbol_sections saturn/src/sh2zam_example.c
     grep -q "<_sh2z_example>:" sh2-example-disassembly.txt
     sh2z_model_elf build/sh2/example-bridge.o build/sh2/example-model.elf
     ;;
@@ -79,7 +128,8 @@ The phases are:
 - **`build`** runs inside the pinned Yaul image, after every library object is
   in `build/sh2/` and `libsh2zam.a` is archived. `lib.sh` gives
   `sh2z_bridge` and `sh2z_model_elf` (the flags every bridge uses),
-  `sh2z_require_no_undefined` and `sh2z_require_no_mem_calls`. The tools are
+  `sh2z_require_no_undefined`, `sh2z_require_no_mem_calls` and
+  `sh2z_require_per_symbol_sections`. The tools are
   `$SH2Z_CC`, `$SH2Z_OBJDUMP` and `$SH2Z_NM`.
 - **`model`** runs on the runner. `sh2z_model_env` exports `MODEL_EVIDENCE_URL`,
   `MODEL_TOOLCHAIN` and `MODEL_SOURCE_COMMIT` for your `run.sh`. Export
@@ -122,3 +172,33 @@ These still need coordinating when two lanes change them:
   suite adds a placement log to its report;
 - an existing guide or header section that a lane extends instead of adding its
   own.
+
+## Merge trains and releases
+
+Contracts that are ready land together in a merge train, as #25 and #30 did:
+
+1. One branch (for example `claude/merge-train-2`) merges each car's PR with
+   `--no-ff`, in a fixed order.
+2. One CI run on that branch produces every car's model capture.
+3. One commit records them: "Record the train-<n> captures from CI run …".
+4. The train merges to `main`, and every car's tag goes on the train's merge
+   commit.
+5. **Each train's tags get a GitHub release with notes, in the same landing.**
+   Create them in car order once the tags are pushed:
+
+   ```sh
+   gh release create <tag> --verify-tag \
+     --title "<tag>: <short description>" --notes-file <tag>.md --latest=false
+   ```
+
+   - `--verify-tag` stops if the tag is not on the remote, so a release never
+     creates or moves a tag.
+   - Pass `--latest` instead of `--latest=false` on the train's last car, so the
+     newest train is marked Latest.
+   - Notes say what the contract adds, its evidence tiers (HOST, MODELLED,
+     HARDWARE) and any targets not met. They link the guide at the tag, and
+     name the train and the other tags on the same commit. Write only what the
+     PRs and docs show.
+   - No binary assets; GitHub's source archives are enough.
+
+A contract that lands on its own follows steps 4 and 5 for its single tag.

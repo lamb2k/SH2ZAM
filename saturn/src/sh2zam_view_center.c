@@ -3,7 +3,11 @@
  * view-round-1 functions compile exactly as before; it shares their argument
  * rules, stepper axes, near clip and guard passes through
  * sh2zam_view_internal.h and their SH-2 assembly macros through
- * sh2zam_view_asm.h. MIT; SH2ZAM Contributors. */
+ * sh2zam_view_asm.h.
+ *
+ * Copyright (c) 2026 SH2ZAM Contributors. MIT License.
+ * Inspired by SH4ZAM by Falco Girgis and SH4ZAM Contributors.
+ */
 #include "sh2zam_view_internal.h"
 
 _Static_assert(offsetof(sh2z_view_center_t,center_x16)==60,"center_x16 offset");
@@ -93,7 +97,7 @@ void sh2zi_view_divu_project_center(sh2z_view_vertex_t *out,const divu_block_cen
 
 __asm__(
 #include "sh2zam_view_asm.h"
-"    .text\n"
+"    .pushsection .text.sh2zi_view_divu_run_center,\"ax\",@progbits\n"
 "    .align 2\n"
 "    .global _sh2zi_view_divu_run_center\n"
 "    .type _sh2zi_view_divu_run_center,@function\n"
@@ -103,6 +107,8 @@ __asm__(
 "    SH2ZI_VD_TRANSFORM\n"
 "    SH2ZI_VD_REST TC, 0, 1\n"
 "    .size _sh2zi_view_divu_run_center,.-_sh2zi_view_divu_run_center\n"
+"    .popsection\n"
+"    .pushsection .text.sh2zi_view_divu_project_center,\"ax\",@progbits\n"
 "    .align 2\n"
 "    .global _sh2zi_view_divu_project_center\n"
 "    .type _sh2zi_view_divu_project_center,@function\n"
@@ -112,6 +118,7 @@ __asm__(
 "    SH2ZI_VD_LOAD\n"
 "    SH2ZI_VD_REST PC, 0, 1\n"
 "    .size _sh2zi_view_divu_project_center,.-_sh2zi_view_divu_project_center\n"
+"    .popsection\n"
 );
 
 /* fill_block takes the floor of the centre from view.center_x, center_y,

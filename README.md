@@ -294,6 +294,200 @@ writes, with no floating point, divider, libc or allocation. Host-exact tested a
 independent oracle and costed in the SH-2 instruction model (modelled, no console run). See
 [the memo guide](saturn/MEMO.md).
 
+## VDP1 double banks
+
+[`sh2zam/vdp1_banks_experimental.h`](saturn/include/sh2zam/vdp1_banks_experimental.h)
+(contract tag `vdp1-banks-1`) is bookkeeping for building frame N+1 while VDP1 still draws
+frame N:
+- bank state with serial, overlap and conflict counters;
+- guard words;
+- carving a guarded region;
+- an in-order queue for tables uploaded at the end of a draw;
+- per-bank staleness for tables uploaded only when they change;
+- a jump-skip command record that keeps a block at a fixed slot.
+
+It makes decisions and records them; the caller reads VDP1 state and does every wait, transfer
+and upload. Portable C, no libc. Host-tested against a frame model with negative controls (a
+held bank must conflict, a changed guard bit must fail). See
+[the VDP1 banks guide](saturn/VDP1_BANKS.md).
+
+## SCU DSP
+
+[`sh2zam/dsp_experimental.h`](saturn/include/sh2zam/dsp_experimental.h) (contract tag `dsp-1`)
+drives the Saturn's SCU DSP, a fixed-point coprocessor that runs while the SH-2s do other work:
+- program and data RAM access, start, poll and wait;
+- D0-bus addresses and cache purge for the DSP's own DMA;
+- a batched affine transform (three rows of coefficients and a translation, exact modulo 2^32);
+- a Q16 outer product, `floor(a[i] * b[k] / 65536)` from the exact 48-bit product.
+
+Kernels are DSP assembly in `saturn/src/dsp/`, assembled by `saturn/tools/sh2z_dspasm.py` (MIT)
+and committed as data; CI checks them against their sources. Host tests run the committed words
+on a reference DSP simulator against the CPU form, with mutation controls. Portable builds run
+the CPU form. See [the DSP guide](saturn/DSP.md).
+
+## Two-CPU try-claim
+
+[`sh2zam/dual_claim_experimental.h`](saturn/include/sh2zam/dual_claim_experimental.h)
+(contract tag `dual-claim-1`) shares an optional job between the two SH-2s so that exactly one
+runs it:
+- no atomic instruction: two claim words and a decision word in cache-through memory;
+- side A (the master) may wait a few instructions for B's decision; side B (the slave)
+  never waits;
+- a new tag for every job, so the record needs no reset.
+
+Host-tested over every interleaving of the two sides' operations, with four broken
+protocols as negative controls. See [the try-claim guide](saturn/DUAL_CLAIM.md).
+
+## Segmented strip meshes
+
+[`sh2zam/segmesh_experimental.h`](saturn/include/sh2zam/segmesh_experimental.h)
+(contract tag `segmesh-1`) picks what is visible in a closed ring of mesh segments, such as a
+circuit built from strips. `sh2z_segmesh_pick` tests one anchor point per segment against four
+fixed-point clip rows without dividing, groups the visible segments into runs of similar depth
+and returns the runs furthest first, ready for painter-order drawing. Integer arithmetic only,
+no float, libc or allocation. Host-exact tested against an independent oracle with mutation
+controls (no console run). Contract tag `segmesh-2` adds `sh2z_segmesh_cull`, which drops whole
+clusters of faces by a baked sphere and normal cone. It is an approximation: it can skip a face a
+pixel wide that the per-face path would draw. See [the segmesh guide](saturn/SEGMESH.md).
+
+## Sprite slot cache
+
+[`sh2zam/sprite_cache_experimental.h`](saturn/include/sh2zam/sprite_cache_experimental.h)
+(contract tag `sprite-cache-1`) streams pre-rendered sprite cells into a fixed pool of VDP1
+VRAM slots. Least-recently-used replacement never replaces a slot VDP1 may still read (one or
+two command banks), requests run a frame ahead, and mirrored cells draw from one slot with the
+VDP1 flip bit. cell4z, a 4-bit cell codec on vlc-2 symbols, decodes straight into a slot at
+0.37 to 0.44 of raw size and about 29 modelled cycles per pixel. Portable C, no libc or
+allocation. Host-tested against a reference model with one negative control per rule (no
+console run). See [the sprite cache guide](saturn/SPRITE_CACHE.md).
+
+## Scene sequencing
+
+[`sh2zam/scene_experimental.h`](saturn/include/sh2zam/scene_experimental.h)
+(contract tag `scene-1`) runs a fixed table of scenes, such as title, menus, loading, game and
+results:
+- fades in and out, with an interrupted fade turning around from the level it reached;
+- requests by rank, so a reset can still redirect a transition that has begun;
+- release only after the caller confirms that the last displayed frame of the leaving scene
+  has been replaced (elapsed frames alone prove nothing);
+- bounded preload chunks before a scene is entered;
+- bump arenas with a high-water mark, reset when their scene is released;
+- press edges that a transition consumes, with directional auto-repeat.
+
+Pure bookkeeping: the caller reads the pad, draws, fades and waits. Portable C, no libc.
+Host-tested against an independent timeline model with a negative control per rule. See
+[the scene guide](saturn/SCENE.md).
+
+## Sound events and CD audio (experimental)
+
+[`sh2zam/snd_experimental.h`](saturn/include/sh2zam/snd_experimental.h)
+(contract tag `snd-1`) drives Saturn sound from the SH-2 with no 68000 program:
+- an epoch-stamped event queue that delivers each event once per frame and refuses posts from a
+  scene that has left;
+- SCSP slot playback of 8- or 16-bit PCM clips, with priority stealing, level to TL and pitch
+  scaling helpers;
+- a CD audio player that plays a track range once and then a loop range forever, and fades and
+  pauses without waiting on the CD block.
+
+Register bases are the caller's, so it is host-tested against reference models with negative
+controls (no console run). See [the sound guide](saturn/SND.md).
+
+## Rotation sprites
+
+[`sh2zam/rotation_sprite_experimental.h`](saturn/include/sh2zam/rotation_sprite_experimental.h)
+(contract tags `rotation-sprites-2` to `rotation-sprites-4`) draws a 3D object as one VDP1
+distorted sprite, using a cell from a set baked over a grid of viewing directions:
+- picks the cell nearest the viewing direction, by dot products, with mirrored sets;
+- places the object's origin with sub-pixel precision and its on-screen up axis;
+- emits one command that scales the cell with depth and rotates it with the object's roll.
+
+The `-3` forms give identical output faster: a yaw climb from the last cell, the pose from a
+camera's own terms, and emission of one cell. `-4` makes the one-cell emission refuse a
+lookup-table colour address that is not a multiple of 32 bytes (VDP1 ignores its low bits).
+Integer only, with no libc. Host-tested against
+float references and the general forms (no console run). See
+[the rotation sprite guide](saturn/ROTATION_SPRITES.md).
+
+## Sprite cell records
+
+[`sh2zam/cell_records_experimental.h`](saturn/include/sh2zam/cell_records_experimental.h)
+(contract tag `cell-records-1`) expands delta coded multi-tile sprite records into 8-byte cell list entries:
+- `sh2z_cellrec_expand` checks its arguments; `sh2z_cellrec_expand_trusted` does not, for callers that validate one parameter block for many calls;
+- twelve forms: byte or word offsets, optional horizontal mirror, and attribute rules (keep, replace, add to the low byte);
+- the running position carries across calls, so a long list can be expanded in pieces.
+
+Integer only, with no libc, divide or multiply. Host-tested and modelled (no console run). It sits beside
+`cell16.h`, which places and clips blocks of identical 16x16 cells; this kernel does not clip. See
+[the cell records guide](saturn/CELL_RECORDS.md).
+
+## Effect pool
+
+[`sh2zam/effect_pool_experimental.h`](saturn/include/sh2zam/effect_pool_experimental.h)
+(contract tag `effect-pool-1`) runs short-lived world particles (sparks, puffs, smoke, debris):
+- fixed rings of particles that share a lifetime, growth, damping and acceleration;
+- camera-facing billboard projection, with a one-divide form for spots;
+- VDP1 commands for diamonds, quads, untextured polygons and lines, plus a far-to-near sort.
+
+Integer only, with no libc. Host-tested (no console run). See
+[the effect pool guide](saturn/EFFECT_POOL.md).
+
+## Racing lines and vehicle dynamics
+
+- [`sh2zam/line_follower_experimental.h`](saturn/include/sh2zam/line_follower_experimental.h)
+  (`line-follower-1`) moves a vehicle along a baked closed line, as a distance plus a lateral
+  offset, with speed and steering limits.
+- [`sh2zam/line_field_experimental.h`](saturn/include/sh2zam/line_field_experimental.h)
+  (`line-field-1`) runs up to 255 such vehicles, with contact, rank and level of detail;
+  `line-field-2` adds a per-vehicle finish-time re-target from the second lap,
+  `line-field-3` a first-lap cap on chasing vehicles, `line-field-4` surface zones,
+  tube nodes and a final dash, and `line-field-5` tube roll, lateral inertia, falls and
+  drops with a knock-out credit, a near-focus knock-out gate and impact damage;
+  `line-field-7` splits the step into plain and behaviour entry points;
+  `line-field-8` orders the field again before the contact passes, so a vehicle that passes another
+  within a step is checked against the one it reaches; `line-field-9` drops three lateral holds
+  (after a contact, behind a vehicle in the way, and for a faster vehicle close behind);
+  `line-field-10` shares one pair list and one line sample a vehicle across the contact passes;
+  `line-field-12` adds finish targets that follow pace ranks, a coast and a floor on the target,
+  and a wall impact charged once by the speed it is hit at, each inert at zero;
+  `line-field-13` does less contact work a step; `line-field-14` drops an agent in the air that
+  has covered its reach without landing (`gap_reach_ticks`, inert at zero); and `line-field-15`
+  refills a vehicle on a recharge strip by a share of its own energy capacity, not in the air, with a
+  function for vehicles driven outside the field (`recharge_share`, inert at zero). `line-field-8` and
+  `line-field-9` change results; `line-field-10`, `line-field-12`, `line-field-14` and `line-field-15`
+  (new parameters at zero) and `line-field-13` match the step before them bit for bit. The untagged `line-field-quiet`
+  release skips the contact passes when `contact_lat` is 0 or less, with results unchanged.
+- [`sh2zam/vehicle_dynamics_experimental.h`](saturn/include/sh2zam/vehicle_dynamics_experimental.h)
+  (`vehicle-dynamics-1`) steps one hovering vehicle on a spline road, one fixed tick at a time.
+  A host build and an SH-2 build give the same bits. `vehicle-dynamics-2` adds pipes (inside a
+  tube) and cylinders (outside one), with joins into open road; `vehicle-dynamics-5` adds the half-pipe
+  (a pipe's ground, open above). `vehicle-dynamics-4` is a build-time
+  scale (`SH2Z_VD_FORCE_FRAC`) that carries the engine force with more fraction bits (default 16: unchanged code).
+  `vehicle-dynamics-6` is a build-time stop (`SH2Z_VD_LOCATE_FAR`) for a closest-point search that circles when the
+  body is far off the line, as over a gap (default 0: unchanged code).
+  `vehicle-dynamics-7` adds two build-time changes (`SH2Z_VD_LOCATE_DAMP`, `SH2Z_VD_LOCATE_FLIP`) for the two other ways that
+  search runs all its passes, a swing and a flip between two nodes (default 0: unchanged code).
+- [`sh2zam/body_contact_experimental.h`](saturn/include/sh2zam/body_contact_experimental.h)
+  (`body-contact-1`) resolves contact between vehicles that touch as spheres: shared impact damage,
+  a push while they close, attackers and contact credit. `vehicle-dynamics-3` feeds it into the
+  vehicle step (`sh2z_vd_step_contact`).
+  `body-contact-2` adds `sh2z_bc_sweep`, `sh2z_bc_range` and `sh2z_bc_field_resolve_list`, which split the field walk into a
+  pair list, an exact range filter and the pair calls so a caller computes a body's position or velocity only where a pair
+  needs it, and makes the field walk test the position box in 32 bits before the pair function (same results, bit for bit).
+
+All four are integer only and deterministic. The line field is host-tested, and `line-field-13`'s contact phase is also modelled in an instruction model; there is no console run. See [the line guide](saturn/LINE_FOLLOWER.md),
+[the vehicle dynamics guide](saturn/VEHICLE_DYNAMICS.md) and [the body contact guide](saturn/BODY_CONTACT.md).
+
+## Link only what you call
+
+From contract tag `sections-1`, every hand-written SH-2 entry and every read-only table has its
+own section. Compile with `-ffunction-sections -fdata-sections` and link with
+`-Wl,--gc-sections`, and a program keeps only the entries and tables it calls, whether it
+builds the sources itself or links `libsh2zam.a`. For example, a program that calls only
+`sh2z_memo_put4` links 820 bytes of the library instead of 2,400. No API or result changed.
+A linker script can also place a cold table by name, for example in low work RAM. See
+[the validation record](saturn/validation/sections-1.md) and
+[the link probe](saturn/benchmarks/gc-probe/README.md).
+
 ## Git submodule
 
 ```sh
@@ -317,6 +511,14 @@ cmake --build build-sh2 --parallel
 ```
 
 The library does not replace Yaul, SGL, Jo Engine or a renderer. SDK/runtime compatibility outside the documented Yaul build must be checked separately. See [hardware integration](saturn/HARDWARE.md).
+
+# Releases
+
+Every tag has a [GitHub release](https://github.com/lamb2k/SH2ZAM/releases) with notes: what it adds, its evidence tiers, and the merge train it came in with.
+
+- **Kernel tags** such as `view-rails-1` or `vlc-2` are SH2ZAM contracts. Each release links the contract's guide at that tag.
+- **`v0.5` to `v0.9.1`** are upstream SH4ZAM releases, kept with the Git history.
+- Downloads are GitHub's source archives; there are no binary assets.
 
 # Examples
 
