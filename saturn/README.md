@@ -54,6 +54,7 @@ One line per guide, sorted by guide file name; a kernel lane adds its own line
 - [Experimental racing-line follower and line field](LINE_FOLLOWER.md)
 - [Experimental model pose from binary32 state, with no floating-point arithmetic](POSE.md); [pose instruction model](benchmarks/pose-model/README.md)
 - [Experimental block memo kernels: block compare-and-copy, keyed write-through, copy until a marker, run diff](MEMO.md); [memo instruction model](benchmarks/memo-model/README.md)
+- [Experimental ring cache for paged read-only data](PAGED_RING.md)
 - [Experimental rotation sprite sets: cell pick, placement, one VDP1 distorted sprite per object](ROTATION_SPRITES.md)
 - [Experimental scene sequencer, arenas and press edges](SCENE.md)
 - [Experimental segmented strip meshes: visibility pick, run ordering, cluster bounds culling](SEGMESH.md)

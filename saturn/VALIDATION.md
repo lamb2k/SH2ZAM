@@ -31,6 +31,7 @@ and scope.
 - [line-field-9](validation/line-field-9.md): 2026-11-21 (line field without the extra lateral holds, line-field-9)
 - [line-follower-1](validation/line-follower-1.md): 2026-11-19 (racing-line follower, line-follower-1)
 - [memo-1](validation/memo-1.md): 2026-11-17 (block memo kernels, memo-1)
+- [paged-ring-1](validation/paged-ring-1.md): 2026-12-22 (ring cache for paged read-only data, paged-ring-1)
 - [pose-1](validation/pose-1.md): 2026-11-17 (model pose from binary32 state, pose-1)
 - [rotation-sprites-2](validation/rotation-sprites-2.md): 2026-11-19 (rotation sprite sets: select, place, emit, world pose, rotation-sprites-2)
 - [rotation-sprites-3](validation/rotation-sprites-3.md): 2026-11-19 (rotation sprites: yaw climb, pose from terms, one-cell emission, rotation-sprites-3)
