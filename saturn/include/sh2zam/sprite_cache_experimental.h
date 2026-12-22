@@ -4,7 +4,7 @@
  * Contract tag: sprite-cache-1. Struct layouts, the replacement rule, the
  * cell stream format and the run table below are frozen at that tag. A
  * faster path may replace an implementation only if it produces identical
- * results; new behaviour gets a new function.
+ * results; new behaviour gets a new function. sprite-cache-2 adds section E.
  *
  * A. Slot pool. The caller carves a fixed set of slots out of VRAM (any
  *    sizes, 8-byte aligned addresses). Each slot holds one cell under a
@@ -34,6 +34,10 @@
  *    stream starts on a 2-byte boundary. The decoder writes the cell as
  *    16-bit words, four pixels per word, first pixel in the high nibble,
  *    which is the VDP1 4-bit format, straight into the slot.
+ * E. Remembered slots (sprite-cache-2). A pool scan costs a slot's worth of
+ *    reads per slot. A caller word that remembers where a key was found last
+ *    lets a repeated request skip it, with the results of
+ *    sh2z_scache_get. sh2z_scache_find looks a key up without claiming.
  *
  * No function uses floating point, the hardware divider, global state, libc
  * or allocation. Synchronisation between CPUs, cache coherency (decode to a
@@ -166,6 +170,44 @@ size_t sh2z_cell4z_build(uint8_t *arena, size_t capacity, const uint8_t *len, sh
 bool sh2z_cell4z_decode(volatile uint16_t *dst, uint32_t w, uint32_t h,
                         const uint8_t *stream, size_t readable,
                         const uint8_t *arena, const sh2z_cell4z_tables_t *t, size_t *bits_used);
+
+/* ---- Contract tag sprite-cache-2 ----------------------------------------- */
+
+/* ---- E. Remembered slots ----
+ * where is a caller word: 0, or 1 + the slot a key was found in last (so pools
+ * of at most 65,535 slots). Start it at 0. It is only ever a hint about the
+ * pool: the slot it names is checked before use, so slots replaced, abandoned
+ * or cleared since need no upkeep.
+ *
+ * One size per key. The results equal sh2z_scache_get's as long as a key is
+ * always requested with the same bytes. (A request that outgrows the slot holding
+ * its key claims a second slot; two slots then hold the key, and which one a
+ * remembered word names depends on history.) */
+
+/** sh2z_scache_get, trying the remembered slot before the scan. Any where word
+ * will do, for example one per object drawn, whose key changes slowly: a word
+ * that no longer fits costs the scan, never a different result. *where is
+ * updated for every result except REFUSED. */
+int sh2z_scache_get_at(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetch,
+                       uint32_t *slot, uint16_t *where);
+
+/** sh2z_scache_get without the scan for the key: *where answers whether it is
+ * held. Give each key a word of its own (a table indexed by the key), and
+ * make every request for that key, on this pool, through this function: then a
+ * word that does not name a slot holding the key means that none does, and a
+ * miss goes straight to the claim. A key also requested by another
+ * function can end up in two slots. */
+int sh2z_scache_get_indexed(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetch,
+                            uint32_t *slot, uint16_t *where);
+
+/** The READY slot that holds key, for the frame being built: referenced and
+ * counted as a hit, as sh2z_scache_get does. Returns false, with nothing changed,
+ * if there is none. It never claims: use it for a cell that is drawn only if
+ * it happens to be there, such as the previous cell while the wanted one is
+ * PENDING. (sh2z_scache_get would claim a slot for that cell on a miss, and
+ * a claim nobody fills stays FILLING, out of the pool, for good.) where may be
+ * null; otherwise it is tried first and updated when true. */
+bool sh2z_scache_find(sh2z_scache_t *c, uint32_t key, uint32_t *slot, uint16_t *where);
 
 #ifdef __cplusplus
 }

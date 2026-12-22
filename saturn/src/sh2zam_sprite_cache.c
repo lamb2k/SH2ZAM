@@ -1,4 +1,5 @@
-/* Experimental sprite slot cache and 4-bit cell decoder (sprite-cache-1).
+/* Experimental sprite slot cache and 4-bit cell decoder (sprite-cache-1,
+ * sprite-cache-2).
  *
  * Copyright (c) 2026 SH2ZAM Contributors. MIT License.
  * Inspired by SH4ZAM by Falco Girgis and SH4ZAM Contributors.
@@ -60,19 +61,21 @@ bool sh2z_scache_live(const sh2z_scache_t *c, uint32_t slot) {
     return slot < c->count && c->slots[slot].state != SH2Z_SCACHE_FREE && scache_live_at(c, &c->slots[slot]);
 }
 
-int sh2z_scache_get(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetch, uint32_t *slot) {
-    const uint32_t stamp = c->frame + (prefetch ? 1u : 0u);
+/* A reference to a slot that holds the key: stamp and count it. */
+static inline int scache_touch(sh2z_scache_t *c, sh2z_scache_slot_t *s, uint32_t stamp) {
+    if (s->last_use < stamp) s->last_use = stamp;
+    if (s->state == SH2Z_SCACHE_READY) { ++c->hits; return SH2Z_SCACHE_HIT; }
+    return SH2Z_SCACHE_PENDING;
+}
+
+static inline bool scache_holds(const sh2z_scache_slot_t *s, uint32_t key, uint32_t bytes) {
+    return s->state != SH2Z_SCACHE_FREE && s->key == key && s->bytes >= bytes;
+}
+
+/* Claim a slot for a key no slot holds: smallest fitting size; within it free
+ * first, then least recently used. */
+static int scache_claim(sh2z_scache_t *c, uint32_t key, uint32_t bytes, uint32_t stamp, uint32_t *slot) {
     uint32_t best = c->count;
-    for (uint32_t i = 0u; i < c->count; ++i) {
-        sh2z_scache_slot_t *s = &c->slots[i];
-        if (s->state != SH2Z_SCACHE_FREE && s->key == key && s->bytes >= bytes) {
-            if (s->last_use < stamp) s->last_use = stamp;
-            *slot = i;
-            if (s->state == SH2Z_SCACHE_READY) { ++c->hits; return SH2Z_SCACHE_HIT; }
-            return SH2Z_SCACHE_PENDING;
-        }
-    }
-    /* Claim: smallest fitting size; within it free first, then least recently used. */
     for (uint32_t i = 0u; i < c->count; ++i) {
         const sh2z_scache_slot_t *s = &c->slots[i];
         if (s->bytes < bytes || s->state == SH2Z_SCACHE_FILLING) continue;
@@ -93,6 +96,54 @@ int sh2z_scache_get(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetc
     ++c->misses;
     *slot = best;
     return SH2Z_SCACHE_MISS;
+}
+
+int sh2z_scache_get(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetch, uint32_t *slot) {
+    const uint32_t stamp = c->frame + (prefetch ? 1u : 0u);
+    for (uint32_t i = 0u; i < c->count; ++i) {
+        sh2z_scache_slot_t *s = &c->slots[i];
+        if (scache_holds(s, key, bytes)) { *slot = i; return scache_touch(c, s, stamp); }
+    }
+    return scache_claim(c, key, bytes, stamp, slot);
+}
+
+/* ---- E. Remembered slots ---- */
+
+int sh2z_scache_get_at(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetch,
+                       uint32_t *slot, uint16_t *where) {
+    const uint32_t at = (uint32_t)*where - 1u;      /* 0 wraps past any count */
+    if (at < c->count && scache_holds(&c->slots[at], key, bytes)) {
+        *slot = at;
+        return scache_touch(c, &c->slots[at], c->frame + (prefetch ? 1u : 0u));
+    }
+    const int r = sh2z_scache_get(c, key, bytes, prefetch, slot);
+    if (r != SH2Z_SCACHE_REFUSED) *where = (uint16_t)(*slot + 1u);
+    return r;
+}
+
+int sh2z_scache_get_indexed(sh2z_scache_t *c, uint32_t key, uint32_t bytes, bool prefetch,
+                            uint32_t *slot, uint16_t *where) {
+    const uint32_t stamp = c->frame + (prefetch ? 1u : 0u), at = (uint32_t)*where - 1u;
+    if (at < c->count && scache_holds(&c->slots[at], key, bytes)) {
+        *slot = at;
+        return scache_touch(c, &c->slots[at], stamp);
+    }
+    const int r = scache_claim(c, key, bytes, stamp, slot);
+    if (r != SH2Z_SCACHE_REFUSED) *where = (uint16_t)(*slot + 1u);
+    return r;
+}
+
+bool sh2z_scache_find(sh2z_scache_t *c, uint32_t key, uint32_t *slot, uint16_t *where) {
+    uint32_t i = where ? (uint32_t)*where - 1u : c->count;
+    if (i >= c->count || c->slots[i].state != SH2Z_SCACHE_READY || c->slots[i].key != key) {
+        for (i = 0u; i < c->count; ++i)
+            if (c->slots[i].state == SH2Z_SCACHE_READY && c->slots[i].key == key) break;
+        if (i == c->count) return false;
+        if (where) *where = (uint16_t)(i + 1u);
+    }
+    (void)scache_touch(c, &c->slots[i], c->frame);
+    *slot = i;
+    return true;
 }
 
 bool sh2z_scache_ready(sh2z_scache_t *c, uint32_t slot) {

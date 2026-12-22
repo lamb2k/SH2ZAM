@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "kind": "Yabause isolated SH2 interpreter flat-RAM model, not Saturn timing",
+ "verified": {
+  "requests": 34189,
+  "entries": "get_at, get_indexed and find against the host build: result, slot, remembered word, every slot record and counter after every call"
+ },
+ "rows": {
+  "hit_middle_n32": {
+   "description": "key held by the middle slot, remembered word right",
+   "slots": 32,
+   "entries": {
+    "get": {
+     "cycles": 247,
+     "instructions": 210
+    },
+    "get_at": {
+     "cycles": 71,
+     "instructions": 65
+    },
+    "get_indexed": {
+     "cycles": 71,
+     "instructions": 65
+    },
+    "find": {
+     "cycles": 57,
+     "instructions": 52
+    }
+   }
+  },
+  "miss_n32": {
+   "description": "key not held, no remembered word: a slot is claimed (find: false)",
+   "slots": 32,
+   "entries": {
+    "get": {
+     "cycles": 1952,
+     "instructions": 1723
+    },
+    "get_at": {
+     "cycles": 1983,
+     "instructions": 1751
+    },
+    "get_indexed": {
+     "cycles": 1583,
+     "instructions": 1418
+    },
+    "find": {
+     "cycles": 434,
+     "instructions": 360
+    }
+   }
+  },
+  "stale_n32": {
+   "description": "key not held, remembered word names a slot reused since: a slot is claimed",
+   "slots": 32,
+   "entries": {
+    "get": {
+     "cycles": 1952,
+     "instructions": 1723
+    },
+    "get_at": {
+     "cycles": 1998,
+     "instructions": 1763
+    },
+    "get_indexed": {
+     "cycles": 1598,
+     "instructions": 1430
+    }
+   }
+  },
+  "hit_middle_n96": {
+   "description": "key held by the middle slot, remembered word right",
+   "slots": 96,
+   "entries": {
+    "get": {
+     "cycles": 631,
+     "instructions": 530
+    },
+    "get_at": {
+     "cycles": 71,
+     "instructions": 65
+    },
+    "get_indexed": {
+     "cycles": 71,
+     "instructions": 65
+    },
+    "find": {
+     "cycles": 57,
+     "instructions": 52
+    }
+   }
+  },
+  "miss_n96": {
+   "description": "key not held, no remembered word: a slot is claimed (find: false)",
+   "slots": 96,
+   "entries": {
+    "get": {
+     "cycles": 5728,
+     "instructions": 5051
+    },
+    "get_at": {
+     "cycles": 5759,
+     "instructions": 5079
+    },
+    "get_indexed": {
+     "cycles": 4591,
+     "instructions": 4106
+    },
+    "find": {
+     "cycles": 1202,
+     "instructions": 1000
+    }
+   }
+  },
+  "stale_n96": {
+   "description": "key not held, remembered word names a slot reused since: a slot is claimed",
+   "slots": 96,
+   "entries": {
+    "get": {
+     "cycles": 5728,
+     "instructions": 5051
+    },
+    "get_at": {
+     "cycles": 5774,
+     "instructions": 5091
+    },
+    "get_indexed": {
+     "cycles": 4606,
+     "instructions": 4118
+    }
+   }
+  }
+ },
+ "label": "MODELLED: executed SH-2 instructions in the Yabause interpreter; flat RAM, no caches or wait states; not Saturn hardware",
+ "sourceCommit": "bdd890af3189044aa6e1e68febd146435659e20d",
+ "elfSha256": "63697fab54f8154049c9c2d5b3c994e0bbc1c4d82d23cf887ad0e51f02177a47",
+ "toolchain": "Yaul project image ijacquez/yaul@sha256:b6d272204767cd0a734139dd3a2ab298ef5912fb7b7224b78e6d9fac1a7825a6 (sh-elf GCC)",
+ "evidenceUrl": "https://github.com/lamb2k/SH2ZAM/actions/runs/51175973480",
+ "yabauseCommit": "7e38821dbac265490f115e163c523a939acda759"
+}

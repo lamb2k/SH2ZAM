@@ -63,7 +63,7 @@ One line per guide, sorted by guide file name; a kernel lane adds its own line
 - [Experimental shading kernels: per-normal light, Gouraud packing, face culling, depth fog](SHADE.md); [Shading-kernel instruction model](benchmarks/shade-model/README.md)
 - [Experimental fused fade and colour per piece, prepared fog, divides by constants](SHADE_FUSED.md); [Fused shade instruction model](benchmarks/shade-fused-model/README.md)
 - [Experimental sound events, SCSP slot playback and CD audio](SND.md)
-- [Experimental sprite slot cache and cell4z decoder](SPRITE_CACHE.md)
+- [Experimental sprite slot cache, remembered slots and cell4z decoder](SPRITE_CACHE.md); [sprite-cache instruction model](benchmarks/sprite-cache-model/README.md)
 - [Experimental 12-bit-angle sin/cos/tan and inline divider quotients](TRIG12.md); [trig12 instruction model](benchmarks/trig12-model/README.md)
 - [Experimental Q2.30 unit vectors: inline multiply, dot and cross, reciprocal square root, normalisation, basis orthonormalisation](UNIT30.md); [unit30 instruction model](benchmarks/unit30-model/README.md)
 - [Experimental VDP1 double-bank bookkeeping](VDP1_BANKS.md)

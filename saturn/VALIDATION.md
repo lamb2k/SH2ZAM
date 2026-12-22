@@ -44,6 +44,7 @@ and scope.
 - [segmesh-2](validation/segmesh-2.md): 2026-11-19 (cluster bounds culling, segmesh-2)
 - [snd-1](validation/snd-1.md): 2026-11-19 (sound events and CD audio, snd-1)
 - [sprite-cache-1](validation/sprite-cache-1.md): 2026-11-19 (sprite slot cache and cell4z decoder, sprite-cache-1)
+- [sprite-cache-2](validation/sprite-cache-2.md): 2026-12-22 (sprite slot cache, remembered slots and a lookup that never claims, sprite-cache-2)
 - [trig12-1](validation/trig12-1.md): 2026-11-17 (12-bit-angle trig and divider quotients, trig12-1)
 - [vdp1-banks-1](validation/vdp1-banks-1.md): 2026-11-19 (VDP1 double-bank bookkeeping, vdp1-banks-1)
 - [vehicle-dynamics-1](validation/vehicle-dynamics-1.md): 2026-11-19 (track-bound vehicle dynamics, vehicle-dynamics-1)
