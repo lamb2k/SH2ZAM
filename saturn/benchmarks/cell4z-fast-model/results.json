@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "kind": "Yabause isolated SH2 interpreter flat-RAM model, not Saturn timing",
+ "verified": {
+  "cells": 800,
+  "pixels": 693360,
+  "hostileStreams": 2400,
+  "hostileRefused": 1969,
+  "entries": "fast_decode and base_decode against the encoded pixels and the host build: every word, bits_used, the return value, nothing written past the cell, no stream read past the readable bytes"
+ },
+ "rows": {
+  "blob": {
+   "description": "opaque banded shape on a transparent ground",
+   "cells": 32,
+   "pixelsPerCell": 3072,
+   "bitsPerPixel": 0.977,
+   "buildBaseCycles": 512124,
+   "buildFastCycles": 380855,
+   "entries": {
+    "fast_decode": {
+     "cyclesPerPixel": 13.5,
+     "instructionsPerPixel": 11.37,
+     "minCellCycles": 26674,
+     "maxCellCycles": 54523
+    },
+    "base_decode": {
+     "cyclesPerPixel": 20.65,
+     "instructionsPerPixel": 18.54,
+     "minCellCycles": 35083,
+     "maxCellCycles": 90842
+    }
+   },
+   "speedup": 1.53
+  },
+  "flat": {
+   "description": "long flat areas, short codes",
+   "cells": 32,
+   "pixelsPerCell": 3072,
+   "bitsPerPixel": 1.082,
+   "buildBaseCycles": 473113,
+   "buildFastCycles": 370521,
+   "entries": {
+    "fast_decode": {
+     "cyclesPerPixel": 17.46,
+     "instructionsPerPixel": 14.66,
+     "minCellCycles": 51487,
+     "maxCellCycles": 55419
+    },
+    "base_decode": {
+     "cyclesPerPixel": 33.65,
+     "instructionsPerPixel": 30.34,
+     "minCellCycles": 98194,
+     "maxCellCycles": 109142
+    }
+   },
+   "speedup": 1.93
+  },
+  "noise": {
+   "description": "uniform random pixels, long codes (worst case)",
+   "cells": 32,
+   "pixelsPerCell": 3072,
+   "bitsPerPixel": 4.049,
+   "buildBaseCycles": 483379,
+   "buildFastCycles": 387181,
+   "entries": {
+    "fast_decode": {
+     "cyclesPerPixel": 46.56,
+     "instructionsPerPixel": 39.45,
+     "minCellCycles": 142953,
+     "maxCellCycles": 143113
+    },
+    "base_decode": {
+     "cyclesPerPixel": 40.76,
+     "instructionsPerPixel": 36.99,
+     "minCellCycles": 125147,
+     "maxCellCycles": 125273
+    }
+   },
+   "speedup": 0.88
+  },
+  "sparse": {
+   "description": "single pixels between short transparent gaps",
+   "cells": 32,
+   "pixelsPerCell": 3072,
+   "bitsPerPixel": 1.356,
+   "buildBaseCycles": 468346,
+   "buildFastCycles": 361757,
+   "entries": {
+    "fast_decode": {
+     "cyclesPerPixel": 23.79,
+     "instructionsPerPixel": 19.45,
+     "minCellCycles": 70467,
+     "maxCellCycles": 75473
+    },
+    "base_decode": {
+     "cyclesPerPixel": 25.8,
+     "instructionsPerPixel": 23.03,
+     "minCellCycles": 75629,
+     "maxCellCycles": 82625
+    }
+   },
+   "speedup": 1.08
+  }
+ },
+ "label": "MODELLED: executed SH-2 instructions in the Yabause interpreter; flat RAM, no caches or wait states; not Saturn hardware",
+ "sourceCommit": "bc7d1af6dd1c91642d25002acb09362f40e0a3bb",
+ "elfSha256": "69f517ea33ec830855c259cffd13e5b31009e39e76fc60991e2573c00e502403",
+ "toolchain": "Yaul project image ijacquez/yaul@sha256:b6d272204767cd0a734139dd3a2ab298ef5912fb7b7224b78e6d9fac1a7825a6 (sh-elf GCC)",
+ "evidenceUrl": "https://github.com/lamb2k/SH2ZAM/actions/runs/51175966640",
+ "yabauseCommit": "7e38821dbac265490f115e163c523a939acda759"
+}
