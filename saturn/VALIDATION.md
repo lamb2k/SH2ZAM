@@ -6,6 +6,7 @@ a record, run `python3 saturn/tools/validation_index.py --write`; host CI runs
 `--check`. Records are listed by file name; each line gives the record's date
 and scope.
 
+- [adpcm-1](validation/adpcm-1.md): 2026-11-18 (IMA ADPCM decoding, adpcm-1)
 - [body-contact-1](validation/body-contact-1.md): 2026-11-19 (body contact, body-contact-1)
 - [body-contact-2](validation/body-contact-2.md): 2026-11-23 (body contact, the sorted sweep, the range filter and the list resolve, body-contact-2)
 - [cell-records-1](validation/cell-records-1.md): 2026-11-21 (delta coded sprite records, cell-records-1)

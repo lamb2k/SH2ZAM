@@ -43,6 +43,7 @@ The workload suite uses `3374d77` as its prior baseline; the historical
 One line per guide, sorted by guide file name; a kernel lane adds its own line
 (its guide, then its instruction model).
 
+- [IMA ADPCM decoding: exact, table-driven, in runs](ADPCM.md); [ADPCM instruction model](benchmarks/adpcm-model/README.md)
 - [Experimental body contact: sphere contact with shared damage, pushes, attackers and credit; vehicle step with contact](BODY_CONTACT.md)
 - [Experimental delta coded sprite records: expand into cell list entries with mirror, attribute rules and byte or word offsets](CELL_RECORDS.md); [cell-records instruction model](benchmarks/cell-records-model/README.md)
 - [Experimental explicit SH-2 divider](DIVU.md)
